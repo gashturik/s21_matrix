@@ -19,6 +19,20 @@ OBJS_C_FILES := $(addprefix $(OBJ_DIR)/, $(notdir $(SRC_C_FILES:.c=.o)))
 TEST_C_FILES := $(shell find $(TEST_DIR) -name "test_*.c")
 OBJS_TEST_FILES := $(addprefix $(TEST_OBJ_DIR)/, $(notdir $(TEST_C_FILES:.c=.o)))
 
+# =============================================================================
+# Platform-Specific Configuration
+# =============================================================================
+ifeq ($(shell uname),Darwin)
+    OPENCMD ::= open
+else ifneq ($(shell uname -r | grep -i microsoft),)
+    ifneq ($(shell which wslview 2>/dev/null),)
+        OPENCMD ::= wslview
+    else
+        OPENCMD ::= cmd.exe /c start
+    endif
+else
+    OPENCMD ::= xdg-open
+endif
 
 all: s21_matrix.a test gcov_report
 
@@ -48,7 +62,9 @@ $(OBJ_DIR):
 $(TEST_OBJ_DIR):
 	mkdir -p $(TEST_OBJ_DIR)
 
-gcov_report: test
+gcov_report: s21_matrix.a
+	gcc $(GCC_FLAGS) --coverage $(TEST_DIR)/main.c $(TEST_C_FILES) $(SRC_C_FILES) s21_matrix.a -L. s21_matrix.a $(TEST_FLAGS) -o $(BUILD_PATH)$(EXE) 
+	$(BUILD_PATH)$(EXE)
 	lcov -t "Report" -c -d $(BUILD_PATH) --output-file $(BUILD_PATH)coverage.info
 	genhtml $(BUILD_PATH)coverage.info --output-directory $(BUILD_PATH)report/
 	open $(BUILD_PATH)report/index.html
