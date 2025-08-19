@@ -115,6 +115,6 @@ int s21_inverse_matrix(matrix_t *A, matrix_t *result);
  * @date 18 aug 2025
  * @author Anton Gashturi (bernieer)
  */
-int is_coorect_matrix(matrix_t *A);
+int is_corect_matrix(matrix_t *A);
 
 #endif  // S21_MATRIX_H
