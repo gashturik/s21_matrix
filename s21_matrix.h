@@ -134,13 +134,33 @@ int s21_inverse_matrix(matrix_t *A, matrix_t *result);
 
 /**
  * @brief checks if matrix is correct
- * @param A pointer to first matrix
+ * @param A pointer to matrix
  * @return `SUCCESS` code (1) or `FAILURE` (0)
  * @date 18 aug 2025
  * @author Anton Gashturi (bernieer)
  */
 int is_corect_matrix(matrix_t *A);
 
+/**
+ * @brief create submatrix for compliment calculating
+ * @param A pointer to matrix
+ * @param rowToSkip index of row to skip
+ * @param colToSkip index of column to skip
+ * @param result pointer to resulting submatrix
+ * @return `SUCCESS` code (1) or `FAILURE` (0)
+ * @date 18 aug 2025
+ * @author Anton Gashturi (bernieer)
+ */
 int create_submatrix(matrix_t *A, int rowToSkip, int colToSkip,
                      matrix_t *result);
+
+/**
+ * @brief compares two double (up to 6 decimal places)
+ * @param a first double
+ * @param b second double
+ * @return int value of strcmp
+ * @date 21 aug 2025
+ * @author Anton Gashturi (bernieer)
+ */
+int double_cmp(double a, double b);
 #endif  // S21_MATRIX_H

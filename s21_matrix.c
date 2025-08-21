@@ -9,6 +9,14 @@ int is_corect_matrix(matrix_t *A) {
   return FAILURE;
 }
 
+int double_cmp(double a, double b) {
+  char a_str[24];
+  char b_str[24];
+  sprintf(a_str, "%.6E", a);
+  sprintf(b_str, "%.6E", b);
+  return strcmp(a_str, b_str);
+}
+
 int s21_create_matrix(int rows, int columns, matrix_t *result) {
   int code = OK;
   if (rows > 0 && columns > 0) {
@@ -45,13 +53,10 @@ int s21_eq_matrix(matrix_t *A, matrix_t *B) {
   int code = SUCCESS;
   if (is_corect_matrix(A) && is_corect_matrix(B) && A->columns == B->columns &&
       A->rows == B->rows) {
-    char a_str[32];
-    char b_str[32];
     for (int row = 0; row < A->rows; ++row) {
       for (int col = 0; col < A->columns; ++col) {
-        sprintf(a_str, "%.6E", A->matrix[row][col]);
-        sprintf(b_str, "%.6E", B->matrix[row][col]);
-        if (strcmp(a_str, b_str)) return FAILURE;
+        if (double_cmp(A->matrix[row][col], B->matrix[row][col]))
+          return FAILURE;
       }
     }
   } else
@@ -225,7 +230,7 @@ int s21_inverse_matrix(matrix_t *A, matrix_t *result) {
   matrix_t compl_A;
   double det_A;
   int code = ERROR;
-  if (s21_determinant(A, &det_A) == OK && det_A != 0) {
+  if (s21_determinant(A, &det_A) == OK && double_cmp(det_A, 0.)) {
     if (s21_calc_complements(A, &compl_A) == OK) {
       matrix_t trans_compl_A;
       if (s21_transpose(&compl_A, &trans_compl_A) == OK) {
