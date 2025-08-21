@@ -100,10 +100,34 @@ int s21_mult_matrix(matrix_t *A, matrix_t *B, matrix_t *result);
  */
 int s21_transpose(matrix_t *A, matrix_t *result);
 
+/**
+ * @brief calculates complement matrix
+ * @param A pointer to matrix
+ * @param result pointer to resulting matrix
+ * @return `OK` (0), `INCORRECT_MATRIX` (1) or `ERROR` (2) codes
+ * @date 21 aug 2025
+ * @author Anton Gashturi (bernieer)
+ */
 int s21_calc_complements(matrix_t *A, matrix_t *result);
 
+/**
+ * @brief calculates determinant of the matrix
+ * @param A pointer to matrix
+ * @param result determinant
+ * @return `OK` (0), `INCORRECT_MATRIX` (1) or `ERROR` (2) codes
+ * @date 21 aug 2025
+ * @author Anton Gashturi (bernieer)
+ */
 int s21_determinant(matrix_t *A, double *result);
 
+/**
+ * @brief calculate inverse matrix
+ * @param A pointer to matrix
+ * @param result pointer to resulting matrix
+ * @return `OK` (0), `INCORRECT_MATRIX` (1) or `ERROR` (2) codes
+ * @date 21 aug 2025
+ * @author Anton Gashturi (bernieer)
+ */
 int s21_inverse_matrix(matrix_t *A, matrix_t *result);
 
 //----helpers---------
@@ -117,4 +141,6 @@ int s21_inverse_matrix(matrix_t *A, matrix_t *result);
  */
 int is_corect_matrix(matrix_t *A);
 
+int create_submatrix(matrix_t *A, int rowToSkip, int colToSkip,
+                     matrix_t *result);
 #endif  // S21_MATRIX_H

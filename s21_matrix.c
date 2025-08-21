@@ -60,9 +60,7 @@ int s21_eq_matrix(matrix_t *A, matrix_t *B) {
 }
 
 int s21_sum_matrix(matrix_t *A, matrix_t *B, matrix_t *result) {
-  if (!is_corect_matrix(A) || !is_corect_matrix(B)) {
-    return INCORRECT_MATRIX;
-  }
+  if (!is_corect_matrix(A) || !is_corect_matrix(B)) return INCORRECT_MATRIX;
   int code = OK;
   if (A->columns == B->columns && A->rows && B->rows) {
     if (s21_create_matrix(A->rows, A->columns, result) == OK) {
@@ -79,9 +77,7 @@ int s21_sum_matrix(matrix_t *A, matrix_t *B, matrix_t *result) {
 }
 
 int s21_sub_matrix(matrix_t *A, matrix_t *B, matrix_t *result) {
-  if (!is_corect_matrix(A) || !is_corect_matrix(B)) {
-    return INCORRECT_MATRIX;
-  }
+  if (!is_corect_matrix(A) || !is_corect_matrix(B)) return INCORRECT_MATRIX;
   int code = OK;
   if (A->columns == B->columns && A->rows && B->rows) {
     if (s21_create_matrix(A->rows, A->columns, result) == OK) {
@@ -98,9 +94,7 @@ int s21_sub_matrix(matrix_t *A, matrix_t *B, matrix_t *result) {
 }
 
 int s21_mult_number(matrix_t *A, double number, matrix_t *result) {
-  if (!is_corect_matrix(A)) {
-    return INCORRECT_MATRIX;
-  }
+  if (!is_corect_matrix(A)) return INCORRECT_MATRIX;
   int code = OK;
   if (s21_create_matrix(A->rows, A->columns, result) == OK) {
     for (int row = 0; row < A->rows; ++row) {
@@ -114,9 +108,7 @@ int s21_mult_number(matrix_t *A, double number, matrix_t *result) {
 }
 
 int s21_mult_matrix(matrix_t *A, matrix_t *B, matrix_t *result) {
-  if (!is_corect_matrix(A) || !is_corect_matrix(B)) {
-    return INCORRECT_MATRIX;
-  }
+  if (!is_corect_matrix(A) || !is_corect_matrix(B)) return INCORRECT_MATRIX;
   int code = OK;
   if (A->columns == B->rows) {
     if (s21_create_matrix(A->rows, B->columns, result) == OK) {
@@ -135,9 +127,7 @@ int s21_mult_matrix(matrix_t *A, matrix_t *B, matrix_t *result) {
 }
 
 int s21_transpose(matrix_t *A, matrix_t *result) {
-  if (!is_corect_matrix(A)) {
-    return INCORRECT_MATRIX;
-  }
+  if (!is_corect_matrix(A)) return INCORRECT_MATRIX;
   int code = OK;
   if (s21_create_matrix(A->columns, A->rows, result) == OK) {
     for (int row = 0; row < result->rows; ++row) {
@@ -147,5 +137,104 @@ int s21_transpose(matrix_t *A, matrix_t *result) {
     }
   } else
     code = ERROR;
+  return code;
+}
+
+int create_submatrix(matrix_t *A, int rowToSkip, int colToSkip,
+                     matrix_t *result) {
+  if (!is_corect_matrix(A)) return INCORRECT_MATRIX;
+  if (A->columns != A->rows || rowToSkip >= A->rows || colToSkip >= A->rows ||
+      A->rows < 2)
+    return ERROR;
+  if (s21_create_matrix(A->rows - 1, A->rows - 1, result) == OK) {
+    for (int i = 0, destRow = 0; i < A->rows; ++i) {
+      if (i != rowToSkip) {  // skip row
+        for (int j = 0, destCol = 0; j < A->rows; ++j) {
+          if (j != colToSkip) {  // skip col
+            result->matrix[destRow][destCol++] = A->matrix[i][j];
+          }
+        }
+        destRow++;
+      }
+    }
+    return OK;
+  } else {
+    return ERROR;
+  }
+}
+
+int s21_determinant(matrix_t *A, double *result) {
+  if (!is_corect_matrix(A)) return INCORRECT_MATRIX;
+  if (A->columns != A->rows) return ERROR;
+  if (A->rows == 1) {
+    *result = A->matrix[0][0];
+  } else {
+    int sign = 1;
+    *result = 0;
+    for (int i = 0; i < A->columns; ++i) {
+      matrix_t sub_A;
+      if (create_submatrix(A, 0, i, &sub_A) == OK) {
+        double det_sub_A;
+        if (s21_determinant(&sub_A, &det_sub_A) == OK) {
+          *result += sign * A->matrix[0][i] * det_sub_A;
+        } else {
+          s21_remove_matrix(&sub_A);
+          return ERROR;
+        }
+        s21_remove_matrix(&sub_A);
+      } else
+        return ERROR;
+      sign *= -1;
+    }
+  }
+  return OK;
+}
+
+int s21_calc_complements(matrix_t *A, matrix_t *result) {
+  if (!is_corect_matrix(A)) return INCORRECT_MATRIX;
+  if (A->columns != A->rows) return ERROR;
+  if (A->rows == 1) {
+    s21_create_matrix(1, 1, result);
+    result->matrix[0][0] = 1.;
+  } else {
+    s21_create_matrix(A->rows, A->columns, result);
+    for (int i = 0; i < A->columns; ++i) {
+      for (int j = 0; j < A->rows; ++j) {
+        int sign = (i + j) % 2 == 0 ? 1 : -1;
+        matrix_t sub_A;
+        if (create_submatrix(A, j, i, &sub_A) == OK) {
+          double det_sub_A;
+          if (s21_determinant(&sub_A, &det_sub_A) == OK) {
+            result->matrix[j][i] = sign * det_sub_A;
+          } else {
+            s21_remove_matrix(&sub_A);
+            return ERROR;
+          }
+          s21_remove_matrix(&sub_A);
+        } else
+          return ERROR;
+      }
+    }
+  }
+  return OK;
+}
+
+int s21_inverse_matrix(matrix_t *A, matrix_t *result) {
+  if (!is_corect_matrix(A)) return INCORRECT_MATRIX;
+  if (A->columns != A->rows) return ERROR;
+  matrix_t compl_A;
+  double det_A;
+  int code = ERROR;
+  if (s21_determinant(A, &det_A) == OK && det_A != 0) {
+    if (s21_calc_complements(A, &compl_A) == OK) {
+      matrix_t trans_compl_A;
+      if (s21_transpose(&compl_A, &trans_compl_A) == OK) {
+        if (s21_mult_number(&trans_compl_A, 1. / det_A, result) == OK)
+          code = OK;
+        s21_remove_matrix(&trans_compl_A);
+      }
+      s21_remove_matrix(&compl_A);
+    }
+  }
   return code;
 }
